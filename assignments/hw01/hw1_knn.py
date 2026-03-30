@@ -36,7 +36,7 @@ def euclidean_distances(data_NF, query_QF):
     '''
     N, F = data_NF.shape
     Q, F2 = query_QF.shape
-    assert F == F2
+    assert F == F2 # assert == 조건이 F면 에러, 프로그램 즉시 종료 
 
     # ========== TODO ==========
     # Compute pairwise Euclidean distances using broadcasting.
@@ -47,7 +47,14 @@ def euclidean_distances(data_NF, query_QF):
     #       data_NF[np.newaxis, :, :]  has shape (1, N, F)
     #       Their difference has shape (Q, N, F).
     #       Then square, sum over axis=2, and take the square root.
-    raise NotImplementedError("Remove this line and implement above")
+    #raise NotImplementedError("Remove this line and implement above")
+    d_new = data_NF[np.newaxis, :, :]
+    q_new = query_QF[:, np.newaxis,:]
+    diff = q_new - d_new
+    sq_diff = diff ** 2
+    dist_sq = np.sum(sq_diff, axis=-1)
+    dist_QN = np.sqrt(dist_sq)
+    return dist_QN
     # ==========================
 
 
@@ -77,7 +84,12 @@ def find_k_nearest_indices(dist_QN, K):
     # ========== TODO ==========
     # Use np.argsort along axis=1 to get sorted indices per query,
     # then slice the first K columns.
-    raise NotImplementedError("Remove this line and implement above")
+    #raise NotImplementedError("Remove this line and implement above")
+    sorted_indices = np.argsort(dist_QN, axis=1)
+    indices_QK = sorted_indices[:, :K]
+
+    return indices_QK
+
     # ==========================
 
 
@@ -114,7 +126,11 @@ def calc_k_nearest_neighbors(data_NF, query_QF, K=1):
     # 1. Call euclidean_distances to get dist_QN of shape (Q, N)
     # 2. Call find_k_nearest_indices to get indices_QK of shape (Q, K)
     # 3. Use fancy indexing: data_NF[indices_QK] produces shape (Q, K, F)
-    raise NotImplementedError("Remove this line and implement above")
+    #raise NotImplementedError("Remove this line and implement above")
+    dist_QN = euclidean_distances(data_NF, query_QF)
+    indices_QK = find_k_nearest_indices(dist_QN, K)
+    neighb_QKF = data_NF[indices_QK] # 인덱스번호를 해당 행으로 교체해줌
+    return neighb_QKF
     # ==========================
 
 
@@ -143,5 +159,11 @@ def predict_knn_classification(labels_N, nearest_indices_QK):
     #          np.bincount counts how many times each label appears,
     #          and np.argmax returns the label with the highest count.
     #          np.bincount naturally breaks ties toward the smallest index.
-    raise NotImplementedError("Remove this line and implement above")
+    #raise NotImplementedError("Remove this line and implement above")
+    neighbor_lables = labels_N[nearest_indices_QK]
+    predictions = np.zeros(Q, dtype=int)
+    for i in range(Q):
+        counts = np.bincount(neighbor_lables[i])
+        predictions[i] = np.argmax(counts)
+    return predictions
     # ==========================

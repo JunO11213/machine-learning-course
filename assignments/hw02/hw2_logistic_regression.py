@@ -60,7 +60,14 @@ def generate_interaction_synthetic_classification_data(
     #       s_N = 1 + 2*x1_N + 3*x2_N + 4*x1_N*x2_N + noise
     # 5. Convert scores to binary labels using the given threshold
     # 6. Return x1_N, x2_N, y_N
-    raise NotImplementedError("Remove this line and implement above")
+    rng = np.random.default_rng(seed)
+    x1_N = rng.uniform(0,2,size=n)
+    x2_N = rng.uniform(0,2,size=n)
+    noise = rng.normal(loc=0.0, scale=noise_std, size =n )
+    s_N=1+2*x1_N+3*x2_N+4*x1_N*x2_N+noise
+    y_N = (s_N>=threshold).astype(int)
+    return x1_N,x2_N,y_N
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -79,7 +86,9 @@ def sigmoid(z_N):
     '''
     # ========== TODO ==========
     # Compute sigma(z) = 1 / (1 + exp(-z)) elementwise.
-    raise NotImplementedError("Remove this line and implement above")
+    sigma_N=1 / (1+np.exp(-z_N))
+    return sigma_N
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -114,7 +123,11 @@ def predict_proba_logistic_regression(x1_N, x2_N, w_D):
     # 1. Compute z_N = b + w1*x1_N + w2*x2_N + w3*x1_N*x2_N
     # 2. Apply sigmoid to z_N
     # 3. Return the predicted probabilities
-    raise NotImplementedError("Remove this line and implement above")
+    b, w1, w2, w3 =w_D
+    z_N = b + w1*x1_N + w2*x2_N + w3*x1_N*x2_N
+    p_N = sigmoid(z_N)
+    return p_N
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -141,7 +154,10 @@ def compute_bce_loss(y_N, p_N):
     # 1. Add a small epsilon to guard against log(0)
     # 2. Compute the BCE loss
     #      -(1/N) * sum[y*log(p) + (1-y)*log(1-p)]
-    raise NotImplementedError("Remove this line and implement above")
+    epsilon = 1e-15 
+    loss = -np.mean(y_N * np.log(p_N+epsilon)+(1-y_N)*np.log(1-p_N+epsilon))
+    return loss
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -179,7 +195,16 @@ def compute_bce_gradient(x1_N, x2_N, y_N, w_D):
     # 3. Derive and implement the four partial derivatives:
     #       dL/db, dL/dw1, dL/dw2, dL/dw3
     # 4. Return them as a NumPy array of shape (4,)
-    raise NotImplementedError("Remove this line and implement above")
+    p_N = predict_proba_logistic_regression(x1_N, x2_N, w_D)
+    e_N = p_N - y_N
+    dL_db =  np.mean(e_N*1)
+    dL_dw1 = np.mean(e_N*x1_N)
+    dL_dw2 = np.mean(e_N * x2_N)
+    dL_dw3 = np.mean(e_N * (x1_N * x2_N))
+
+    grad_D = np.array([dL_db, dL_dw1, dL_dw2, dL_dw3])
+    return grad_D
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -223,5 +248,16 @@ def fit_logistic_regression_gd(x1_N, x2_N, y_N, lr=0.5, num_epochs=1000):
     #       d. Append loss to the list
     #       e. Update weights with w_D = w_D - lr * grad_D
     # 4. Convert the list of losses to a NumPy array before returning
-    raise NotImplementedError("Remove this line and implement above")
+    w_D = np.zeros(4)
+    losses_L = []
+    for epoch in range(num_epochs):
+        yhat_N = predict_proba_logistic_regression(x1_N, x2_N, w_D)
+        loss = compute_bce_loss(y_N, yhat_N)
+        grad_D = compute_bce_gradient(x1_N, x2_N, y_N, w_D)
+        losses_L.append(loss)
+        w_D = w_D - lr * grad_D
+
+    losses_L = np.array(losses_L)
+    return w_D, losses_L
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================

@@ -21,16 +21,16 @@ def generate_interaction_synthetic_data(n, noise_std=0.5, seed=42):
     ''' Generate synthetic regression data with an interaction term.
 
     Data is generated from
-        y = 1 + 2*x1 + 3*x2 + 4*x1*x2 + eps
+        y = 1 + 2*x1 + 3*x2 + 4*x1*x2 + eps(가우시안 노이즈)
     where eps is Gaussian noise with standard deviation noise_std.
 
     Args
     ----
     n : int
         Number of samples to generate.
-    noise_std : float, optional
+    noise_std : float, optional (표준편차)
         Standard deviation of Gaussian noise added to the targets.
-    seed : int, optional
+    seed : int, optional (난수 생성 시작점)
         Random seed for reproducibility.
 
     Returns
@@ -52,7 +52,15 @@ def generate_interaction_synthetic_data(n, noise_std=0.5, seed=42):
     # 3. Sample Gaussian noise with standard deviation noise_std
     # 4. Compute y_N = 1 + 2*x1_N + 3*x2_N + 4*x1_N*x2_N + noise
     # 5. Return x1_N, x2_N, y_N
-    raise NotImplementedError("Remove this line and implement above")
+    #가우시안 노이즈가 추가된 가상의 회귀 데이터를 생성함
+    rng = np.random.default_rng(seed)
+    x1_N = rng.uniform(0,2,size=n)
+    x2_N = rng.uniform(0,2,size=n)
+    noise = rng.normal(loc=0.0, scale=noise_std, size =n )
+    y_N=1+2*x1_N+3*x2_N+4*x1_N*x2_N+noise
+    return x1_N,x2_N,y_N
+
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -87,7 +95,10 @@ def predict_interaction_linear_regression(x1_N, x2_N, w_D):
     # Compute yhat_N using the formula
     #     yhat_i = b + w1*x1_i + w2*x2_i + w3*x1_i*x2_i
     # for all N samples without Python loops.
-    raise NotImplementedError("Remove this line and implement above")
+    b, w1, w2, w3 =w_D
+    yhat_N = b + w1*x1_N + w2*x2_N + w3*x1_N*x2_N
+    return yhat_N
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -113,7 +124,10 @@ def compute_mse_loss(y_N, yhat_N):
     # ========== TODO ==========
     # 1. Compute residuals r_N = yhat_N - y_N
     # 2. Return the mean of r_N ** 2
-    raise NotImplementedError("Remove this line and implement above")
+    r_N = yhat_N - y_N
+    loss = np.mean(r_N**2) 
+    return loss
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -151,7 +165,18 @@ def compute_mse_gradient(x1_N, x2_N, y_N, w_D):
     # 3. Derive and implement the four partial derivatives:
     #       dL/db, dL/dw1, dL/dw2, dL/dw3
     # 4. Return them as a NumPy array of shape (4,)
-    raise NotImplementedError("Remove this line and implement above")
+    yhat_N=predict_interaction_linear_regression(x1_N, x2_N, w_D)
+    r_N = yhat_N - y_N
+    dL_db = 2 * np.mean(r_N*1)
+    dL_dw1 = 2 * np.mean(r_N*x1_N)
+    dL_dw2 = 2 * np.mean(r_N * x2_N)
+    dL_dw3 = 2 * np.mean(r_N * (x1_N * x2_N))
+
+    grad_D = np.array([dL_db, dL_dw1, dL_dw2, dL_dw3])
+    return grad_D
+
+
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
 
 
@@ -195,5 +220,17 @@ def fit_linear_regression_gd(x1_N, x2_N, y_N, lr=0.1, num_epochs=1000):
     #       d. Append loss to the list
     #       e. Update weights with w_D = w_D - lr * grad_D
     # 4. Convert the list of losses to a NumPy array before returning
-    raise NotImplementedError("Remove this line and implement above")
+    w_D = np.zeros(4)
+    losses_L = []
+    for epoch in range(num_epochs):
+        yhat_N = predict_interaction_linear_regression(x1_N, x2_N, w_D)
+        loss = compute_mse_loss(y_N, yhat_N)
+        grad_D = compute_mse_gradient(x1_N, x2_N, y_N, w_D)
+        losses_L.append(loss)
+        w_D = w_D - lr * grad_D
+
+    losses_L = np.array(losses_L)
+    return w_D, losses_L
+
+    #raise NotImplementedError("Remove this line and implement above")
     # ==========================
